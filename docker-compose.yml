@@ -1,0 +1,29 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: taskcore-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: taskcore
+      POSTGRES_PASSWORD: taskcore_dev_password
+      POSTGRES_DB: taskcore
+    ports:
+      - "5432:5432"
+    volumes:
+      - taskcore_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U taskcore -d taskcore"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: taskcore-mailpit
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+volumes:
+  taskcore_pgdata:
