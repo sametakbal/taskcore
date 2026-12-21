@@ -55,6 +55,9 @@ export interface Project {
   githubProjectId: string
   githubProjectTitle: string
   githubLastSyncedAt: string | null
+  jiraProjectKey: string
+  jiraProjectName: string
+  jiraLastSyncedAt: string | null
   totalTasks: number
   completedTasks: number
   createdBy: string
@@ -100,6 +103,8 @@ export interface Task {
   completedAt: string | null
   githubIssueNumber: number | null
   githubIssueUrl: string
+  jiraIssueKey: string | null
+  jiraIssueUrl: string
   subtaskTotal: number
   subtaskCompleted: number
   commentCount: number
@@ -197,4 +202,21 @@ export interface GitHubSyncResult {
   imported: number
   updated: number
   total: number
+}
+
+export interface JiraStatus {
+  connected: boolean
+  siteUrl?: string
+  email?: string
+  accountName?: string
+  avatarUrl?: string
+  updatedAt?: string
+}
+
+export interface JiraProject {
+  id: string
+  key: string
+  name: string
+  projectTypeKey: string
+  avatarUrl: string
 }

@@ -5,6 +5,8 @@ import type {
   GitHubStatus,
   GitHubSyncResult,
   Invitation,
+  JiraProject,
+  JiraStatus,
   MyTask,
   Project,
   StatsResponse,
@@ -211,6 +213,43 @@ export const api = {
   ) =>
     request<{ project: Project; sync: GitHubSyncResult }>(
       `/api/workspaces/${workspaceId}/github/import-project`,
+      { method: 'POST', body: JSON.stringify(body) },
+    ),
+
+  // Jira Integration
+  getJiraStatus: (workspaceId: string) =>
+    request<JiraStatus>(`/api/workspaces/${workspaceId}/jira`),
+  connectJira: (workspaceId: string, body: { siteUrl: string; email: string; token: string }) =>
+    request<JiraStatus>(`/api/workspaces/${workspaceId}/jira`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  disconnectJira: (workspaceId: string) =>
+    request<{ ok: boolean }>(`/api/workspaces/${workspaceId}/jira`, { method: 'DELETE' }),
+  listJiraProjects: (workspaceId: string) =>
+    request<JiraProject[]>(`/api/workspaces/${workspaceId}/jira/projects`),
+  linkProjectJira: (projectId: string, body: { projectKey: string; projectName?: string }) =>
+    request<Project>(`/api/projects/${projectId}/jira/link`, {
+      method: 'PUT',
+      body: JSON.stringify(body),
+    }),
+  syncProjectJira: (projectId: string, jql?: string) =>
+    request<GitHubSyncResult>(`/api/projects/${projectId}/jira/sync`, {
+      method: 'POST',
+      body: JSON.stringify(jql ? { jql } : {}),
+    }),
+  importJiraAsProject: (
+    workspaceId: string,
+    body: {
+      title?: string
+      description?: string
+      projectKey?: string
+      projectName?: string
+      jql?: string
+    },
+  ) =>
+    request<{ project: Project; sync: GitHubSyncResult }>(
+      `/api/workspaces/${workspaceId}/jira/import-project`,
       { method: 'POST', body: JSON.stringify(body) },
     ),
 }

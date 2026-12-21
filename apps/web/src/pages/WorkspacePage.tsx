@@ -11,6 +11,7 @@ import {
   Pencil,
   Plus,
   RefreshCw,
+  Ticket,
   Trash2,
   Users,
 } from 'lucide-react'
@@ -23,6 +24,7 @@ import { CreateProjectDialog } from '../components/modals/CreateProjectDialog'
 import { CreateTaskDialog } from '../components/modals/CreateTaskDialog'
 import { GitHubIntegrationDialog } from '../components/modals/GitHubIntegrationDialog'
 import { InviteMemberDialog } from '../components/modals/InviteMemberDialog'
+import { JiraIntegrationDialog } from '../components/modals/JiraIntegrationDialog'
 import { AvatarStack } from '../components/ui/Avatar'
 import type { Project, Task, TaskStatus, Workspace } from '../types/api'
 
@@ -44,6 +46,7 @@ export function WorkspacePage({ workspace, searchQuery }: WorkspacePageProps) {
   const [inviteOpen, setInviteOpen] = useState(false)
   const [activityOpen, setActivityOpen] = useState(false)
   const [githubOpen, setGithubOpen] = useState(false)
+  const [jiraOpen, setJiraOpen] = useState(false)
 
   const workspaceId = workspace?.id ?? ''
 
@@ -118,6 +121,17 @@ export function WorkspacePage({ workspace, searchQuery }: WorkspacePageProps) {
 
   const quickSyncGitHubMut = useMutation({
     mutationFn: (projectId: string) => api.syncProjectGitHub(projectId),
+    onSuccess: () => {
+      if (activeProject) {
+        void qc.invalidateQueries({ queryKey: ['tasks', activeProject.id] })
+      }
+      void qc.invalidateQueries({ queryKey: ['projects', workspaceId] })
+      void qc.invalidateQueries({ queryKey: ['stats'] })
+    },
+  })
+
+  const quickSyncJiraMut = useMutation({
+    mutationFn: (projectId: string) => api.syncProjectJira(projectId),
     onSuccess: () => {
       if (activeProject) {
         void qc.invalidateQueries({ queryKey: ['tasks', activeProject.id] })
@@ -204,6 +218,28 @@ export function WorkspacePage({ workspace, searchQuery }: WorkspacePageProps) {
           >
             <GitBranch className="h-3.5 w-3.5 text-slate-500" />
             GitHub
+          </button>
+          {activeProject && activeProject.jiraProjectKey ? (
+            <button
+              type="button"
+              onClick={() => quickSyncJiraMut.mutate(activeProject.id)}
+              disabled={quickSyncJiraMut.isPending}
+              title="Sync tasks with Jira"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#0052cc] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#0043a8] disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-3.5 w-3.5 ${quickSyncJiraMut.isPending ? 'animate-spin' : ''}`}
+              />
+              Jira: {activeProject.jiraProjectKey}
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => setJiraOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            <Ticket className="h-3.5 w-3.5 text-[#0052cc]" />
+            Jira
           </button>
           <button
             type="button"
@@ -459,6 +495,14 @@ export function WorkspacePage({ workspace, searchQuery }: WorkspacePageProps) {
         workspace={workspace}
         activeProject={activeProject}
         onClose={() => setGithubOpen(false)}
+        onImportedProject={(proj) => setSelectedProjectId(proj.id)}
+      />
+
+      <JiraIntegrationDialog
+        open={jiraOpen}
+        workspace={workspace}
+        activeProject={activeProject}
+        onClose={() => setJiraOpen(false)}
         onImportedProject={(proj) => setSelectedProjectId(proj.id)}
       />
 

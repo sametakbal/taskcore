@@ -21,6 +21,8 @@ const ACTION_LABELS: Record<string, string> = {
   joined_workspace: 'joined the workspace',
   connected_github: 'connected GitHub account',
   synced_github: 'synced GitHub issues for',
+  connected_jira: 'connected Jira site',
+  synced_jira: 'synced Jira issues for',
 }
 
 export function ActivityDialog({

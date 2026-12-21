@@ -7,6 +7,7 @@ import {
   ListTodo,
   MessageSquare,
   MoreHorizontal,
+  Ticket,
 } from 'lucide-react'
 import type { Task } from '../../types/api'
 import { AvatarStack } from '../ui/Avatar'
@@ -156,6 +157,19 @@ export function TaskCard({ task, onOpen, isOverlay }: TaskCardProps) {
               className="inline-flex items-center gap-1 rounded-full bg-zinc-900 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-[#1a84ff]"
             >
               <GitBranch className="h-2.5 w-2.5" />#{task.githubIssueNumber}
+            </a>
+          )}
+          {task.jiraIssueKey && (
+            <a
+              href={task.jiraIssueUrl || '#'}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(e) => e.stopPropagation()}
+              title={`Open Jira Issue ${task.jiraIssueKey}`}
+              className="inline-flex items-center gap-1 rounded-full bg-[#0052cc] px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-[#0043a8]"
+            >
+              <Ticket className="h-2.5 w-2.5" />
+              {task.jiraIssueKey}
             </a>
           )}
         </div>

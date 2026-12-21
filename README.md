@@ -15,6 +15,7 @@ TaskCore, modernize edilmiş **Go (Chi + pgx/v5 + sqlc + PostgreSQL)** backend v
 - 4 kolonlu sürükle-bırak Kanban Board (`To Do`, `In Progress`, `Review`, `Completed`) + List View
 - Görev detayları: alt görevler (ilerleme çubuğu), atanan üyeler, hedef tarih, yorumlar
 - **GitHub Entegrasyonu:** AES-256-GCM şifreli Personal Access Token bağlantısı, Repository Issues & GitHub Projects v2 import/sync, kartlarda `#issue` rozeti, `Completed` ↔ Issue Close/Reopen çift yönlü senkronizasyon, TaskCore'dan direkt GitHub Issue açma
+- **Jira Entegrasyonu:** AES-256-GCM şifreli Jira Cloud / Data Center API Token bağlantısı, Jira projelerini listeleme, JQL filtresiyle issue/subtask/duedate import & sync, kartlarda `PROJ-42` rozeti
 - Ekip üyesi arama, workspace daveti gönderme ve bildirim panelinden kabul/reddetme
 - İstatistikler: proje bazlı tamamlanma yüzdeleri ve son 7 gün tamamlanan görev grafiği
 
