@@ -6,6 +6,7 @@ RETURNING *;
 -- name: ListWorkspaceProjects :many
 SELECT p.id, p.workspace_id, p.title, p.description, p.goal_date, p.created_by, p.created_at, p.updated_at,
        p.github_owner, p.github_repo, p.github_project_id, p.github_project_title, p.github_last_synced_at,
+       p.jira_project_key, p.jira_project_name, p.jira_last_synced_at,
        count(t.id) AS total_tasks,
        count(t.id) FILTER (WHERE t.status = 'completed') AS completed_tasks
 FROM projects p

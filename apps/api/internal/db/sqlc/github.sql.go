@@ -24,7 +24,7 @@ func (q *Queries) DeleteWorkspaceGitHubIntegration(ctx context.Context, workspac
 }
 
 const getTaskByGitHubIssue = `-- name: GetTaskByGitHubIssue :one
-SELECT id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id FROM tasks
+SELECT id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id, jira_issue_key, jira_issue_url FROM tasks
 WHERE project_id = $1 AND github_issue_number = $2
 `
 
@@ -52,6 +52,8 @@ func (q *Queries) GetTaskByGitHubIssue(ctx context.Context, arg GetTaskByGitHubI
 		&i.GithubIssueNumber,
 		&i.GithubIssueUrl,
 		&i.GithubNodeID,
+		&i.JiraIssueKey,
+		&i.JiraIssueUrl,
 	)
 	return i, err
 }
@@ -84,7 +86,7 @@ SET github_owner = $2,
     github_project_title = $5,
     updated_at = now()
 WHERE id = $1
-RETURNING id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at
+RETURNING id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at, jira_project_key, jira_project_name, jira_last_synced_at
 `
 
 type LinkProjectGitHubParams struct {
@@ -118,6 +120,9 @@ func (q *Queries) LinkProjectGitHub(ctx context.Context, arg LinkProjectGitHubPa
 		&i.GithubProjectID,
 		&i.GithubProjectTitle,
 		&i.GithubLastSyncedAt,
+		&i.JiraProjectKey,
+		&i.JiraProjectName,
+		&i.JiraLastSyncedAt,
 	)
 	return i, err
 }
@@ -180,7 +185,7 @@ DO UPDATE SET
     github_issue_url = EXCLUDED.github_issue_url,
     github_node_id = EXCLUDED.github_node_id,
     updated_at = now()
-RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id
+RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id, jira_issue_key, jira_issue_url
 `
 
 type UpsertTaskFromGitHubParams struct {
@@ -228,6 +233,8 @@ func (q *Queries) UpsertTaskFromGitHub(ctx context.Context, arg UpsertTaskFromGi
 		&i.GithubIssueNumber,
 		&i.GithubIssueUrl,
 		&i.GithubNodeID,
+		&i.JiraIssueKey,
+		&i.JiraIssueUrl,
 	)
 	return i, err
 }

@@ -49,6 +49,9 @@ func (s *Store) Migrate(ctx context.Context) error {
 	if _, err := s.Pool.Exec(ctx, migrations.GitHubSchema); err != nil {
 		return fmt.Errorf("apply github integration schema: %w", err)
 	}
+	if _, err := s.Pool.Exec(ctx, migrations.JiraSchema); err != nil {
+		return fmt.Errorf("apply jira integration schema: %w", err)
+	}
 	return nil
 }
 

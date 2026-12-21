@@ -35,6 +35,9 @@ type Project struct {
 	GithubProjectID    string      `json:"github_project_id"`
 	GithubProjectTitle string      `json:"github_project_title"`
 	GithubLastSyncedAt *time.Time  `json:"github_last_synced_at"`
+	JiraProjectKey     string      `json:"jira_project_key"`
+	JiraProjectName    string      `json:"jira_project_name"`
+	JiraLastSyncedAt   *time.Time  `json:"jira_last_synced_at"`
 }
 
 type Session struct {
@@ -60,6 +63,8 @@ type Task struct {
 	GithubIssueNumber pgtype.Int4 `json:"github_issue_number"`
 	GithubIssueUrl    string      `json:"github_issue_url"`
 	GithubNodeID      string      `json:"github_node_id"`
+	JiraIssueKey      pgtype.Text `json:"jira_issue_key"`
+	JiraIssueUrl      string      `json:"jira_issue_url"`
 }
 
 type TaskAssignee struct {
@@ -115,6 +120,18 @@ type WorkspaceGithubIntegration struct {
 	ConnectedBy     uuid.UUID `json:"connected_by"`
 	CreatedAt       time.Time `json:"created_at"`
 	UpdatedAt       time.Time `json:"updated_at"`
+}
+
+type WorkspaceJiraIntegration struct {
+	WorkspaceID    uuid.UUID `json:"workspace_id"`
+	SiteUrl        string    `json:"site_url"`
+	Email          string    `json:"email"`
+	TokenEncrypted string    `json:"token_encrypted"`
+	AccountName    string    `json:"account_name"`
+	AvatarUrl      string    `json:"avatar_url"`
+	ConnectedBy    uuid.UUID `json:"connected_by"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
 }
 
 type WorkspaceMember struct {

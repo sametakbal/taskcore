@@ -12,6 +12,7 @@ WHERE project_id = $1 AND status = $2;
 SELECT t.id, t.project_id, t.title, t.description, t.status, t.position,
        t.due_date, t.started_at, t.completed_at, t.created_by, t.created_at, t.updated_at,
        t.github_issue_number, t.github_issue_url, t.github_node_id,
+       t.jira_issue_key, t.jira_issue_url,
        (SELECT count(*) FROM task_subtasks s WHERE s.task_id = t.id) AS subtask_total,
        (SELECT count(*) FROM task_subtasks s WHERE s.task_id = t.id AND s.is_completed) AS subtask_completed,
        (SELECT count(*) FROM task_comments c WHERE c.task_id = t.id) AS comment_count

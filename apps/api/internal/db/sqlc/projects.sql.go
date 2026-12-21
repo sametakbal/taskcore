@@ -16,7 +16,7 @@ import (
 const createProject = `-- name: CreateProject :one
 INSERT INTO projects (workspace_id, title, description, goal_date, created_by)
 VALUES ($1, $2, $3, $4, $5)
-RETURNING id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at
+RETURNING id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at, jira_project_key, jira_project_name, jira_last_synced_at
 `
 
 type CreateProjectParams struct {
@@ -50,6 +50,9 @@ func (q *Queries) CreateProject(ctx context.Context, arg CreateProjectParams) (P
 		&i.GithubProjectID,
 		&i.GithubProjectTitle,
 		&i.GithubLastSyncedAt,
+		&i.JiraProjectKey,
+		&i.JiraProjectName,
+		&i.JiraLastSyncedAt,
 	)
 	return i, err
 }
@@ -64,7 +67,7 @@ func (q *Queries) DeleteProject(ctx context.Context, id uuid.UUID) error {
 }
 
 const getProjectByID = `-- name: GetProjectByID :one
-SELECT id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at FROM projects WHERE id = $1
+SELECT id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at, jira_project_key, jira_project_name, jira_last_synced_at FROM projects WHERE id = $1
 `
 
 func (q *Queries) GetProjectByID(ctx context.Context, id uuid.UUID) (Project, error) {
@@ -84,6 +87,9 @@ func (q *Queries) GetProjectByID(ctx context.Context, id uuid.UUID) (Project, er
 		&i.GithubProjectID,
 		&i.GithubProjectTitle,
 		&i.GithubLastSyncedAt,
+		&i.JiraProjectKey,
+		&i.JiraProjectName,
+		&i.JiraLastSyncedAt,
 	)
 	return i, err
 }
@@ -156,6 +162,7 @@ func (q *Queries) ListUserProjectProgress(ctx context.Context, userID uuid.UUID)
 const listWorkspaceProjects = `-- name: ListWorkspaceProjects :many
 SELECT p.id, p.workspace_id, p.title, p.description, p.goal_date, p.created_by, p.created_at, p.updated_at,
        p.github_owner, p.github_repo, p.github_project_id, p.github_project_title, p.github_last_synced_at,
+       p.jira_project_key, p.jira_project_name, p.jira_last_synced_at,
        count(t.id) AS total_tasks,
        count(t.id) FILTER (WHERE t.status = 'completed') AS completed_tasks
 FROM projects p
@@ -179,6 +186,9 @@ type ListWorkspaceProjectsRow struct {
 	GithubProjectID    string      `json:"github_project_id"`
 	GithubProjectTitle string      `json:"github_project_title"`
 	GithubLastSyncedAt *time.Time  `json:"github_last_synced_at"`
+	JiraProjectKey     string      `json:"jira_project_key"`
+	JiraProjectName    string      `json:"jira_project_name"`
+	JiraLastSyncedAt   *time.Time  `json:"jira_last_synced_at"`
 	TotalTasks         int64       `json:"total_tasks"`
 	CompletedTasks     int64       `json:"completed_tasks"`
 }
@@ -206,6 +216,9 @@ func (q *Queries) ListWorkspaceProjects(ctx context.Context, workspaceID uuid.UU
 			&i.GithubProjectID,
 			&i.GithubProjectTitle,
 			&i.GithubLastSyncedAt,
+			&i.JiraProjectKey,
+			&i.JiraProjectName,
+			&i.JiraLastSyncedAt,
 			&i.TotalTasks,
 			&i.CompletedTasks,
 		); err != nil {
@@ -226,7 +239,7 @@ SET title = $2,
     goal_date = $4,
     updated_at = now()
 WHERE id = $1
-RETURNING id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at
+RETURNING id, workspace_id, title, description, goal_date, created_by, created_at, updated_at, github_owner, github_repo, github_project_id, github_project_title, github_last_synced_at, jira_project_key, jira_project_name, jira_last_synced_at
 `
 
 type UpdateProjectParams struct {
@@ -258,6 +271,9 @@ func (q *Queries) UpdateProject(ctx context.Context, arg UpdateProjectParams) (P
 		&i.GithubProjectID,
 		&i.GithubProjectTitle,
 		&i.GithubLastSyncedAt,
+		&i.JiraProjectKey,
+		&i.JiraProjectName,
+		&i.JiraLastSyncedAt,
 	)
 	return i, err
 }

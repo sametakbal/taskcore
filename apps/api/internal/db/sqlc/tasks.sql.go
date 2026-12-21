@@ -70,7 +70,7 @@ func (q *Queries) CreateSubtask(ctx context.Context, arg CreateSubtaskParams) (T
 const createTask = `-- name: CreateTask :one
 INSERT INTO tasks (project_id, title, description, status, position, due_date, started_at, completed_at, created_by)
 VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
-RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id
+RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id, jira_issue_key, jira_issue_url
 `
 
 type CreateTaskParams struct {
@@ -114,6 +114,8 @@ func (q *Queries) CreateTask(ctx context.Context, arg CreateTaskParams) (Task, e
 		&i.GithubIssueNumber,
 		&i.GithubIssueUrl,
 		&i.GithubNodeID,
+		&i.JiraIssueKey,
+		&i.JiraIssueUrl,
 	)
 	return i, err
 }
@@ -198,7 +200,7 @@ func (q *Queries) GetSubtaskByID(ctx context.Context, id uuid.UUID) (TaskSubtask
 }
 
 const getTaskByID = `-- name: GetTaskByID :one
-SELECT id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id FROM tasks WHERE id = $1
+SELECT id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id, jira_issue_key, jira_issue_url FROM tasks WHERE id = $1
 `
 
 func (q *Queries) GetTaskByID(ctx context.Context, id uuid.UUID) (Task, error) {
@@ -220,6 +222,8 @@ func (q *Queries) GetTaskByID(ctx context.Context, id uuid.UUID) (Task, error) {
 		&i.GithubIssueNumber,
 		&i.GithubIssueUrl,
 		&i.GithubNodeID,
+		&i.JiraIssueKey,
+		&i.JiraIssueUrl,
 	)
 	return i, err
 }
@@ -381,6 +385,7 @@ const listProjectTasks = `-- name: ListProjectTasks :many
 SELECT t.id, t.project_id, t.title, t.description, t.status, t.position,
        t.due_date, t.started_at, t.completed_at, t.created_by, t.created_at, t.updated_at,
        t.github_issue_number, t.github_issue_url, t.github_node_id,
+       t.jira_issue_key, t.jira_issue_url,
        (SELECT count(*) FROM task_subtasks s WHERE s.task_id = t.id) AS subtask_total,
        (SELECT count(*) FROM task_subtasks s WHERE s.task_id = t.id AND s.is_completed) AS subtask_completed,
        (SELECT count(*) FROM task_comments c WHERE c.task_id = t.id) AS comment_count
@@ -405,6 +410,8 @@ type ListProjectTasksRow struct {
 	GithubIssueNumber pgtype.Int4 `json:"github_issue_number"`
 	GithubIssueUrl    string      `json:"github_issue_url"`
 	GithubNodeID      string      `json:"github_node_id"`
+	JiraIssueKey      pgtype.Text `json:"jira_issue_key"`
+	JiraIssueUrl      string      `json:"jira_issue_url"`
 	SubtaskTotal      int64       `json:"subtask_total"`
 	SubtaskCompleted  int64       `json:"subtask_completed"`
 	CommentCount      int64       `json:"comment_count"`
@@ -435,6 +442,8 @@ func (q *Queries) ListProjectTasks(ctx context.Context, projectID uuid.UUID) ([]
 			&i.GithubIssueNumber,
 			&i.GithubIssueUrl,
 			&i.GithubNodeID,
+			&i.JiraIssueKey,
+			&i.JiraIssueUrl,
 			&i.SubtaskTotal,
 			&i.SubtaskCompleted,
 			&i.CommentCount,
@@ -602,7 +611,7 @@ SET title = $2,
     completed_at = $7,
     updated_at = now()
 WHERE id = $1
-RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id
+RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id, jira_issue_key, jira_issue_url
 `
 
 type UpdateTaskParams struct {
@@ -642,6 +651,8 @@ func (q *Queries) UpdateTask(ctx context.Context, arg UpdateTaskParams) (Task, e
 		&i.GithubIssueNumber,
 		&i.GithubIssueUrl,
 		&i.GithubNodeID,
+		&i.JiraIssueKey,
+		&i.JiraIssueUrl,
 	)
 	return i, err
 }
@@ -654,7 +665,7 @@ SET status = $2,
     completed_at = $5,
     updated_at = now()
 WHERE id = $1
-RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id
+RETURNING id, project_id, title, description, status, position, due_date, started_at, completed_at, created_by, created_at, updated_at, github_issue_number, github_issue_url, github_node_id, jira_issue_key, jira_issue_url
 `
 
 type UpdateTaskMoveParams struct {
@@ -690,6 +701,8 @@ func (q *Queries) UpdateTaskMove(ctx context.Context, arg UpdateTaskMoveParams) 
 		&i.GithubIssueNumber,
 		&i.GithubIssueUrl,
 		&i.GithubNodeID,
+		&i.JiraIssueKey,
+		&i.JiraIssueUrl,
 	)
 	return i, err
 }
