@@ -88,6 +88,15 @@ func NewRouter(cfg config.Config, store *db.Store, logger *slog.Logger) http.Han
 			p.Put("/projects/{projectId}/github/link", h.LinkProjectGitHub)
 			p.Post("/projects/{projectId}/github/sync", h.SyncProjectGitHub)
 
+			// Jira Integration
+			p.Get("/workspaces/{workspaceId}/jira", h.GetWorkspaceJiraStatus)
+			p.Put("/workspaces/{workspaceId}/jira", h.ConnectWorkspaceJira)
+			p.Delete("/workspaces/{workspaceId}/jira", h.DisconnectWorkspaceJira)
+			p.Get("/workspaces/{workspaceId}/jira/projects", h.ListWorkspaceJiraProjects)
+			p.Post("/workspaces/{workspaceId}/jira/import-project", h.ImportJiraAsProject)
+			p.Put("/projects/{projectId}/jira/link", h.LinkProjectJira)
+			p.Post("/projects/{projectId}/jira/sync", h.SyncProjectJira)
+
 			// Tasks, Subtasks & Comments
 			p.Get("/projects/{projectId}/tasks", h.ListProjectTasks)
 			p.Post("/projects/{projectId}/tasks", h.CreateTask)

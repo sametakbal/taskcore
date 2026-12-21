@@ -73,6 +73,14 @@ func int4Ptr(v pgtype.Int4) *int32 {
 	return &n
 }
 
+func textPtr(v pgtype.Text) *string {
+	if !v.Valid || v.String == "" {
+		return nil
+	}
+	s := v.String
+	return &s
+}
+
 func (h *Handler) requireWorkspaceMember(ctx context.Context, workspaceID, userID uuid.UUID) (sqlc.WorkspaceMember, error) {
 	m, err := h.Store.Queries.GetWorkspaceMember(ctx, sqlc.GetWorkspaceMemberParams{
 		WorkspaceID: workspaceID,

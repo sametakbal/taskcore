@@ -48,6 +48,8 @@ type taskDTO struct {
 	CompletedAt       *time.Time    `json:"completedAt"`
 	GithubIssueNumber *int32        `json:"githubIssueNumber"`
 	GithubIssueURL    string        `json:"githubIssueUrl"`
+	JiraIssueKey      *string       `json:"jiraIssueKey"`
+	JiraIssueURL      string        `json:"jiraIssueUrl"`
 	SubtaskTotal      int64         `json:"subtaskTotal"`
 	SubtaskCompleted  int64         `json:"subtaskCompleted"`
 	CommentCount      int64         `json:"commentCount"`
@@ -122,6 +124,8 @@ func (h *Handler) ListProjectTasks(w http.ResponseWriter, r *http.Request) {
 			CompletedAt:       t.CompletedAt,
 			GithubIssueNumber: int4Ptr(t.GithubIssueNumber),
 			GithubIssueURL:    t.GithubIssueUrl,
+			JiraIssueKey:      textPtr(t.JiraIssueKey),
+			JiraIssueURL:      t.JiraIssueUrl,
 			SubtaskTotal:      t.SubtaskTotal,
 			SubtaskCompleted:  t.SubtaskCompleted,
 			CommentCount:      t.CommentCount,
@@ -782,6 +786,8 @@ func (h *Handler) respondTaskDetail(w http.ResponseWriter, r *http.Request, task
 			CompletedAt:       task.CompletedAt,
 			GithubIssueNumber: int4Ptr(task.GithubIssueNumber),
 			GithubIssueURL:    task.GithubIssueUrl,
+			JiraIssueKey:      textPtr(task.JiraIssueKey),
+			JiraIssueURL:      task.JiraIssueUrl,
 			SubtaskTotal:      int64(len(subDTOs)),
 			SubtaskCompleted:  completedCount,
 			CommentCount:      int64(len(commentDTOs)),

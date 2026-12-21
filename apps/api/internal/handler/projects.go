@@ -20,6 +20,9 @@ type projectDTO struct {
 	GithubProjectID    string     `json:"githubProjectId"`
 	GithubProjectTitle string     `json:"githubProjectTitle"`
 	GithubLastSyncedAt *time.Time `json:"githubLastSyncedAt"`
+	JiraProjectKey     string     `json:"jiraProjectKey"`
+	JiraProjectName    string     `json:"jiraProjectName"`
+	JiraLastSyncedAt   *time.Time `json:"jiraLastSyncedAt"`
 	TotalTasks         int64      `json:"totalTasks"`
 	CompletedTasks     int64      `json:"completedTasks"`
 	CreatedBy          uuid.UUID  `json:"createdBy"`
@@ -58,6 +61,9 @@ func (h *Handler) ListWorkspaceProjects(w http.ResponseWriter, r *http.Request) 
 			GithubProjectID:    row.GithubProjectID,
 			GithubProjectTitle: row.GithubProjectTitle,
 			GithubLastSyncedAt: row.GithubLastSyncedAt,
+			JiraProjectKey:     row.JiraProjectKey,
+			JiraProjectName:    row.JiraProjectName,
+			JiraLastSyncedAt:   row.JiraLastSyncedAt,
 			TotalTasks:         row.TotalTasks,
 			CompletedTasks:     row.CompletedTasks,
 			CreatedBy:          row.CreatedBy,
