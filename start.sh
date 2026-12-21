@@ -69,6 +69,26 @@ if ! pg_ready; then
   echo "Start Docker Desktop and re-run ./start.sh, or start local PostgreSQL with DATABASE_URL configured."
   exit 1
 fi
+
+# If local PostgreSQL is running instead of Docker Compose, auto-create role & db if missing
+if command -v psql >/dev/null 2>&1; then
+  if ! psql "$DATABASE_URL" -c '\q' >/dev/null 2>&1; then
+    echo -e "${YELLOW}Bootstrapping 'taskcore' role and database on local PostgreSQL...${NC}"
+    psql -h localhost -p 5432 -d postgres -v ON_ERROR_STOP=1 <<'SQL' >/dev/null 2>&1 || true
+DO $$
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'taskcore') THEN
+    CREATE ROLE taskcore WITH LOGIN PASSWORD 'taskcore_dev_password';
+  END IF;
+END
+$$;
+SQL
+    if ! psql -h localhost -p 5432 -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = 'taskcore'" | grep -q 1; then
+      psql -h localhost -p 5432 -d postgres -c "CREATE DATABASE taskcore OWNER taskcore;" >/dev/null
+    fi
+  fi
+fi
+
 echo -e "${GREEN}PostgreSQL is ready.${NC}"
 
 # Ensure frontend dependencies exist
@@ -84,13 +104,24 @@ echo -e "${BLUE}==> Starting Go API on http://localhost:${PORT}${NC}"
 ) &
 API_PID=$!
 
-# Wait briefly for API health endpoint
-for i in $(seq 1 25); do
+# Wait for API health endpoint
+API_READY=false
+for i in $(seq 1 30); do
   if curl -sf "http://localhost:${PORT}/api/health" >/dev/null 2>&1; then
+    API_READY=true
     break
+  fi
+  if ! kill -0 "$API_PID" 2>/dev/null; then
+    echo -e "${RED}Go API exited unexpectedly. Check the logs above.${NC}"
+    exit 1
   fi
   sleep 0.5
 done
+
+if [[ "$API_READY" != "true" ]]; then
+  echo -e "${RED}Go API did not become healthy on port ${PORT}.${NC}"
+  exit 1
+fi
 
 echo -e "${GREEN}==> Starting React Frontend on http://localhost:5173${NC}"
 (
