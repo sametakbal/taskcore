@@ -1,0 +1,67 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    color-scheme: light;
+  }
+
+  body {
+    margin: 0;
+    background-color: #f4f5f7;
+    color: #111827;
+  }
+
+  /* Modern Web Guidance: prevent background page scroll under native modal <dialog> */
+  dialog:modal {
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop {
+    overflow: hidden;
+    overscroll-behavior: contain;
+    background-color: rgb(15 23 42 / 0.36);
+    backdrop-filter: blur(2px);
+  }
+
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Post-interaction form validation styling (:user-invalid) */
+  :is(input, select, textarea):user-invalid {
+    border-color: #dc2626;
+    background-color: #fef2f2;
+  }
+
+  :is(input, select, textarea):user-invalid + .field-error {
+    display: block;
+  }
+
+  :is(input, select, textarea):focus-visible,
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid #1a84ff;
+    outline-offset: 2px;
+  }
+}
+
+.field-error {
+  display: none;
+  color: #dc2626;
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
