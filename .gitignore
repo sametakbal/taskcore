@@ -2,6 +2,7 @@
 node_modules/
 apps/web/dist/
 apps/web/.vite/
+*.tsbuildinfo
 
 # Go build artifacts
 apps/api/bin/
